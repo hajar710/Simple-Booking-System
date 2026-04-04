@@ -1,0 +1,15 @@
+﻿@model Booking
+
+<div class="card" style="width: 18rem;">
+    <div class="card-body">
+        <h5 class="card-title">@Model.CustomerName</h5>
+        <h6 class="card-subtitle mb-2 text-muted">Booking ID: @Model.BookingId</h6>
+        <p class="card-text">
+            <strong>Phone:</strong> @Model.Phone <br />
+            <strong>Service:</strong> @Model.Service <br />
+            <strong>Appointment Date:</strong> @Model.AppointmentDate.ToString("yyyy-MM-dd HH:mm")
+        </p>
+        <a href="/Booking/Edit/@Model.BookingId" class="card-link">Edit</a>
+        <a href="/Booking/Delete/@Model.BookingId" class="card-link">Delete</a>
+    </div>
+</div>
