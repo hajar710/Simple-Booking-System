@@ -9,7 +9,13 @@
             <strong>Service:</strong> @Model.Service <br />
             <strong>Appointment Date:</strong> @Model.AppointmentDate.ToString("yyyy-MM-dd HH:mm")
         </p>
-        <a href="/Booking/Edit/@Model.BookingId" class="card-link">Edit</a>
-        <a href="/Booking/Delete/@Model.BookingId" class="card-link">Delete</a>
+        <div class="d-flex gap-2">
+        <form asp-action="Edit" asp-route-id="@Model.BookingId" method="get">
+            <button class="btn btn-success" type="submit"> Edit</button>
+        </form>
+
+        <form asp-action="Delete" asp-route-id="@Model.BookingId" method="post">
+         <button class=" btn btn-danger" type="submit">Delete</button>
+        </form>
     </div>
 </div>

@@ -1,3 +1,5 @@
+using QuickBookApp.Middleware;
+
 namespace QuickBookApp
 {
     public class Program
@@ -19,8 +21,10 @@ namespace QuickBookApp
             app.UseRouting();
 
             app.UseAuthorization();
-
+            app.MapControllers();
             app.MapStaticAssets();
+            app.UseMiddleware<MaxBookingMiddleware>();
+            app.UseMiddleware<LoggingMiddleware>();
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")

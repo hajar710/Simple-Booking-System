@@ -16,33 +16,33 @@
 }
 else
 {
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Booking Id</th>
-                <th>Customer Name</th>
-                <th>Phone</th>
-                <th>Service</th>
-                <th>Appointment Date</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model)
-            {
-                <tr>
-                    <td>@item.BookingId</td>
-                    <td>@item.CustomerName</td>
-                    <td>@item.Phone</td>
-                    <td>@item.Service</td>
-                    <td>@item.AppointmentDate</td>
-                    <td>
-                        <a href="/Booking/Edit/@item.BookingId">Edit</a> |
-                        <a href="/Booking/Details/@item.BookingId">Details</a> |
-                        <a href="/Booking/Delete/@item.BookingId">Cancel</a>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <div class="row">
+
+    @foreach (var item in Model)
+    {
+        <div class="col-md-4">
+
+        <booking-card booking="@item"></booking-card>
+        </div>
+    }
+    </div>
+}
+
+@section Scripts {
+    <script>
+        function updateTime() {
+            const now = new Date();
+            
+            const dateOptions = { year: 'numeric', month: 'numeric', day: 'numeric' };
+            const currentDate = now.toLocaleDateString([], dateOptions);
+
+             const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+            const currentTime = now.toLocaleTimeString([], timeOptions);
+            document.getElementById('currentTime').textContent = currentDate + "  |  " + currentTime;
+        }
+
+        setInterval(updateTime, 1000);
+
+        updateTime();
+    </script>
 }
