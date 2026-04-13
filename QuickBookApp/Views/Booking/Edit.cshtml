@@ -1,18 +1,114 @@
-﻿@model QuickBookApp.Models.Booking
+﻿@model QuickBookApp.ViewModel.BookingViewModel
+@{
+    ViewData["Title"] = "Edit Booking";
+}
 
-<h4>Edit Booking</h4>
-<hr />
+<style>
+    .edit-container {
+        max-width: 600px;
+        margin: 2rem auto;
+    }
 
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit" method="post">
+    .form-card {
+        background: #ffffff;
+        border-radius: 20px;
+        border: none;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        padding: 2.5rem;
+    }
 
-            <input type="hidden" asp-for="BookingId" />
+    .form-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
 
-            <partial name="_BookingForm" model="Model" />
+        .form-header h2 {
+            font-weight: 700;
+            color: #6c5ce7; /* اللون الموحد بتاعنا */
+            margin-bottom: 0.5rem;
+        }
 
-            <br />
-            <button type="submit" class="btn btn-success">Save Changes</button>
-        </form>
+        .form-header p {
+            color: #636e72;
+            font-size: 0.95rem;
+        }
+
+    /* زرار الحفظ بنفس استايل الكرييت */
+    .btn-save {
+        background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+        border: none;
+        color: white;
+        padding: 14px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        width: 100%;
+        margin-top: 1rem;
+        box-shadow: 0 4px 15px rgba(108, 92, 231, 0.2);
+    }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.4);
+            filter: brightness(1.1);
+            color: white;
+        }
+
+    .btn-back {
+        display: block;
+        text-align: center;
+        margin-top: 1.5rem;
+        color: #b2bec3;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: color 0.2s;
+    }
+
+        .btn-back:hover {
+            color: #636e72;
+        }
+
+    /* تنسيق الحقول لضمان التناسق */
+    .form-control:focus {
+        border-color: #a29bfe !important;
+        box-shadow: 0 0 0 0.2rem rgba(108, 92, 231, 0.15) !important;
+    }
+</style>
+
+<div class="container">
+    <div class="edit-container">
+        
+        <div class="form-card">
+            <div class="form-header">
+                <h2><i class="bi bi-pencil-square me-2"></i>Edit Booking</h2>
+                <p>Update the information for <strong>@Model.CustomerName</strong></p>
+            </div>
+
+            <form asp-action="Edit" method="post">
+                @* مهم جداً للهيدن آيدي *@
+                <input type="hidden" asp-for="BookingId" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small"></div>
+
+                @* الفورم الموحد *@
+                <partial name="_BookingForm" model="Model" />
+
+                <button type="submit" class="btn-save">
+                    <i class="bi bi-cloud-check me-2"></i>Save Changes
+                </button>
+            </form>
+
+            <a href="/Booking/Index" class="btn-back">
+                <i class="bi bi-x-circle me-1"></i> Cancel and Return
+            </a>
+        </div>
+
     </div>
 </div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

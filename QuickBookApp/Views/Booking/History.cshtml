@@ -1,0 +1,196 @@
+﻿@model IEnumerable<QuickBookApp.Models.Booking>
+
+@{
+    ViewData["Title"] = "History";
+}
+
+<style>
+    /* الثيم الموحد اللي أنت شغال بيه */
+    :root {
+        --primary-color: #6c5ce7;
+        --secondary-gradient: linear-gradient(135deg, #6c5ce7, #a29bfe);
+        --bg-light: #f8f9fa;
+    }
+
+    body {
+        background-color: #fcfcfd;
+    }
+
+    .history-container {
+        margin: 2rem auto;
+        max-width: 1000px; /* تحكم في عرض الصفحة عشان متبقاش سايحة */
+    }
+
+    .page-header {
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .page-header h1 {
+        font-weight: 700;
+        color: var(--primary-color);
+        font-size: 1.8rem;
+        margin-bottom: 0;
+    }
+
+    /* الكارت الرئيسي المحتوي للجدول */
+    .table-card {
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        border: none;
+        overflow: hidden; /* عشان الزوايا المدورة */
+    }
+
+    /* تنسيق الجدول */
+    .custom-table {
+        margin-bottom: 0;
+    }
+
+    .custom-table thead {
+        background-color: #fdfdff;
+    }
+
+    .custom-table thead th {
+        border: none;
+        color: #b2bec3;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 1px;
+        padding: 1.2rem 1rem;
+    }
+
+    .custom-table tbody td {
+        padding: 1.2rem 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f2f6;
+        color: #2d3436;
+        font-size: 0.95rem;
+    }
+
+    /* تنسيق اسم العميل */
+    .customer-name {
+        font-weight: 600;
+        color: #2d3436;
+    }
+
+    /* التاج بتاع الخدمة */
+    .service-badge {
+        background: rgba(108, 92, 231, 0.1);
+        color: var(--primary-color);
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    /* أزرار التحكم */
+    .action-links a {
+        text-decoration: none;
+        margin-right: 8px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+
+    .link-edit { color: var(--primary-color); }
+    .link-details { color: #636e72; }
+    .link-delete { color: #ff7675; }
+
+    .action-links a:hover {
+        opacity: 0.7;
+        text-decoration: underline;
+    }
+
+    /* الزرار اللي فوق */
+    .btn-new {
+        background: var(--secondary-gradient);
+        color: white !important;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 12px;
+        font-weight: 600;
+        box-shadow: 0 4px 15px rgba(108, 92, 231, 0.2);
+    }
+
+    /* منع السكرول العرضي وتحسين الموبايل */
+    .table-responsive {
+        border: none;
+    }
+
+    @@media (max-width: 768px) {
+        .custom-table thead { display: none; }
+        .custom-table tbody td {
+            display: block;
+            text-align: right;
+            padding-left: 50%;
+            position: relative;
+            border: none;
+        }
+        /* ممكن نزود شغل ميديا كويري هنا لو حابب تظهرها ككروت في الموبايل */
+    }
+</style>
+
+<div class="container history-container">
+    <div class="page-header">
+        <h1>Booking History</h1>
+      <a asp-action="Index" class="back-link">
+            <i class="bi bi-arrow-left"></i> Back to Home
+        </a>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="table-card p-5 text-center">
+            <i class="bi bi-calendar-x mb-3" style="font-size: 3rem; color: #dfe6e9;"></i>
+            <p style="color: #b2bec3;">No bookings found in your history.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-card">
+            <div class="table-responsive">
+                <table class="table custom-table">
+                    <thead>
+                        <tr>
+                            <th>@Html.DisplayNameFor(model => model.CustomerName)</th>
+                            <th>@Html.DisplayNameFor(model => model.Phone)</th>
+                            <th>@Html.DisplayNameFor(model => model.Service)</th>
+                            <th>Date & Time</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="customer-name">@item.CustomerName</span>
+                                </td>
+                                <td>
+                                    <span style="color: #636e72;"><i class="bi bi-phone me-1"></i>@item.Phone</span>
+                                </td>
+                                <td>
+                                    <span class="service-badge">@item.Service</span>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 500;">@item.AppointmentDate.ToString("dd MMM yyyy")</div>
+                                    <div style="font-size: 0.8rem; color: #b2bec3;">@item.AppointmentDate.ToString("hh:mm tt")</div>
+                                </td>
+                                <td class="text-end action-links">
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="link-edit">Edit</a>
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="link-details">Details</a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="link-delete">Delete</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

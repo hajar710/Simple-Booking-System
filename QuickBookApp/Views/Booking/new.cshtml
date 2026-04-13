@@ -1,22 +1,137 @@
-﻿@model QuickBookApp.Models.Booking
+﻿@model QuickBookApp.ViewModel.BookingViewModel
 
 @{
     ViewData["Title"] = "Make your Booking";
 }
 
+<style>
+    /* تنسيق الحاوية الأساسية */
+    .booking-container {
+        max-width: 600px; /* تحديد عرض الفورم عشان ميبقاش مفرود بزيادة */
+        margin: 2rem auto;
+    }
 
+    .form-card {
+        background: #ffffff;
+        border-radius: 20px;
+        border: none;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05); /* ظل خفيف جداً */
+        padding: 2.5rem;
+    }
 
-<h4>New Booking</h4>
-<hr />
+    .form-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
 
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="New" method="post">
+        .form-header h2 {
+            font-weight: 700;
+            color: #2d3436;
+            margin-bottom: 0.5rem;
+        }
 
-            <partial name="_BookingForm" model="Model" />
+        .form-header p {
+            color: #636e72;
+            font-size: 0.95rem;
+        }
 
-            <br />
-            <input type="submit" value="Create" class="btn btn-primary" />
-        </form>
+    .btn-submit {
+        /* التدرج البنفسجي الموحد مع الصفحة الرئيسية */
+        background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+        border: none;
+        color: white;
+        padding: 14px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        width: 100%;
+        margin-top: 1rem;
+        box-shadow: 0 4px 15px rgba(108, 92, 231, 0.2);
+    }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            /* زيادة قوة الظل عند الهوفر لإعطاء إحساس بالضغط */
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.4);
+            color: white;
+            filter: brightness(1.1); /* تفتيح بسيط جداً عند الوقوف عليه */
+        }
+
+    /* تعديل لون الفوكس للـ Inputs ليتماشى مع البنفسجي */
+    .form-control:focus {
+        border-color: #a29bfe !important;
+        box-shadow: 0 0 0 0.2rem rgba(108, 92, 231, 0.15) !important;
+    }
+
+    .btn-back {
+        display: block;
+        text-align: center;
+        margin-top: 1.5rem;
+        color: #b2bec3;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: color 0.2s;
+    }
+
+        .btn-back:hover {
+            color: #636e72;
+        }
+
+    /* لمسة جمالية للـ Inputs داخل الـ Partial لو أمكن */
+    .form-control {
+        border-radius: 8px !important;
+        padding: 10px 15px !important;
+        border: 1px solid #dfe6e9 !important;
+    }
+    
+        .form-control:focus {
+            border-color: #00b894 !important;
+            box-shadow: 0 0 0 0.2rem rgba(0, 184, 148, 0.1) !important;
+        }
+</style>
+
+<div class="container">
+    <div class="booking-container">
+        
+        <div class="form-card">
+            <div class="form-header">
+                <h2>✨ New Appointment</h2>
+                <p>Fill in the details below to secure your spot</p>
+            </div>
+
+            <form asp-action="New" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small"></div>
+
+                <partial name="_BookingForm" model="Model" />
+
+                <button type="submit" class="btn-submit">
+                    <i class="bi bi-plus-circle me-2"></i>Create Booking
+                </button>
+            </form>
+
+            <a href="/Booking/Index" class="btn-back">
+                <i class="bi bi-arrow-left"></i> Back to Bookings
+            </a>
+        </div>
+
     </div>
 </div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    
+    <script>
+              $.validator.addMethod("futuredate", function (value, element) {
+                  if (!value) return true;
+                  var inputDate = new Date(value);
+                  var today = new Date();
+                  today.setHours(0, 0, 0, 0);
+                  return inputDate > today;
+              });
+
+              $.validator.unobtrusive.adapters.addBool("futuredate");
+    </script>
+}

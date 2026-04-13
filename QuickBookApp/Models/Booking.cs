@@ -1,17 +1,20 @@
-﻿namespace QuickBookApp.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace QuickBookApp.Models
 {
-    public class Booking
+    public class Booking: BaseModel
     {
-        private static int id = 0;
-        public int BookingId { get; set; }
+        [Required]
+        [MinLength(2)]
         public string CustomerName { get; set; }
         public string Phone { get; set; }
+        [Required]
         public string Service { get; set; }
-        public DateTime AppointmentDate { get; set; }= DateTime.Now.AddDays(5);
+        [Required]
+        public DateTime AppointmentDate { get; set; }
 
         public Booking(string customer,string phone,string service ,DateTime appointment)
         {
-            BookingId = ++id;
             CustomerName = customer;
             Phone = phone;
             Service = service;

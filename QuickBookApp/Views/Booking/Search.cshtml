@@ -1,0 +1,43 @@
+﻿@model IEnumerable<QuickBookApp.Models.Booking>
+
+<h2>🔍 Search Bookings</h2>
+
+<form method="get" class="mb-3">
+
+    <input name="name" placeholder="Customer Name" class="form-control mb-2" />
+
+    <input name="service" placeholder="Service" class="form-control mb-2" />
+
+    <input name="date" type="date" class="form-control mb-2" />
+
+    <button class="btn btn-primary">Search</button>
+</form>
+
+<hr />
+
+@if (!Model.Any())
+{
+    <p>No results found</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Service</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.CustomerName</td>
+                    <td>@item.Service</td>
+                    <td>@item.AppointmentDate.ToString("yyyy-MM-dd HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

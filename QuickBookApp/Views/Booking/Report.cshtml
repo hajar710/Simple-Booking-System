@@ -1,0 +1,220 @@
+﻿@model ReportViewModel
+
+@{
+    ViewData["Title"] = "Business Analytics";
+}
+
+<style>
+    :root {
+        --primary-purple: #6c5ce7;
+        --success-green: #00b894;
+        --info-blue: #0984e3;
+        --warning-yellow: #fdcb6e;
+        --bg-light: #f8f9fd;
+    }
+
+    body {
+        background-color: var(--bg-light);
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 20px;
+        border: none;
+        padding: 25px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        transition: transform 0.3s ease;
+        height: 100%;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        margin-bottom: 15px;
+    }
+
+    .card-title {
+        color: #636e72;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .card-value {
+        color: #2d3436;
+        font-size: 1.8rem;
+        font-weight: 800;
+    }
+
+    .chart-container {
+        background: white;
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        margin-top: 30px;
+    }
+
+    .back-btn {
+        text-decoration: none;
+        color: var(--primary-purple);
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-bottom: 20px;
+    }
+
+    .chart-wrapper {
+        position: relative;
+        height: 350px;
+        width: 100%;
+    }
+</style>
+
+<div class="container py-5">
+    <a asp-action="Index" class="back-btn">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold m-0">Business Analytics <span class="badge" style="font-size: 0.5em; vertical-align: middle; background: rgba(108, 92, 231, 0.1); color: var(--primary-purple);">PRO</span></h2>
+        <button class="btn btn-outline-primary btn-sm rounded-pill px-3" onclick="window.print()">
+            <i class="bi bi-printer me-1"></i> Export PDF
+        </button>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: rgba(108, 92, 231, 0.1); color: var(--primary-purple);">
+                    <i class="bi bi-journal-check"></i>
+                </div>
+                <div class="card-title">Total Bookings</div>
+                <div class="card-value">@Model.TotalBookings</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: rgba(0, 184, 148, 0.1); color: var(--success-green);">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+                <div class="card-title">Today's Appointments</div>
+                <div class="card-value">@Model.TodayBookings</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: rgba(9, 132, 227, 0.1); color: var(--info-blue);">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <div class="card-title">Completed (Past)</div>
+                <div class="card-value">@Model.PastBookings</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-lg-8">
+            <div class="chart-container">
+                <h5 class="fw-bold mb-4 text-dark"><i class="bi bi-graph-up me-2"></i> Service Popularity (%)</h5>
+                <div class="chart-wrapper">
+                    <canvas id="servicesChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="chart-container">
+                <h5 class="fw-bold mb-4 text-dark">Summary Insights</h5>
+                @if (Model.BookingsByService != null && Model.BookingsByService.Any())
+                {
+                    <div class="p-3 rounded-3 mb-3" style="background: #fff9eb; border-left: 4px solid #fdcb6e;">
+                        <p class="small m-0 text-dark">
+                            <strong>Top Service:</strong>
+                            <span class="fw-bold text-primary">@Model.BookingsByService.OrderByDescending(x => x.Value).FirstOrDefault().Key</span>
+                        </p>
+                    </div>
+                }
+                <ul class="list-group list-group-flush small">
+                    <li class="list-group-item bg-transparent px-0 text-muted"><i class="bi bi-check2-circle me-2 text-success"></i> Percentages calculated based on total volume.</li>
+                    <li class="list-group-item bg-transparent px-0 text-muted"><i class="bi bi-check2-circle me-2 text-success"></i> Automated insights generation.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+        const ctx = document.getElementById('servicesChart').getContext('2d');
+            
+        // بيانات السيرفر (عدد الحجوزات)
+        const serviceLabels = @Html.Raw(Json.Serialize(Model.BookingsByService.Keys));
+        const rawData = @Html.Raw(Json.Serialize(Model.BookingsByService.Values));
+
+        // حساب الإجمالي والنسب المئوية
+        const totalBookings = rawData.reduce((a, b) => a + b, 0);
+        const percentageData = rawData.map(value =>
+        totalBookings > 0 ? ((value / totalBookings) * 100).toFixed(1) : 0
+        );
+
+        new Chart(ctx, {
+        type: 'bar',
+        data: {
+        labels: serviceLabels,
+        datasets: [{
+        label: 'Percentage of Bookings',
+        data: percentageData,
+        backgroundColor: 'rgba(108, 92, 231, 0.7)',
+        borderColor: '#6c5ce7',
+        borderWidth: 1,
+        borderRadius: 8,
+        barThickness: 35
+        }]
+        },
+        options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+        legend: { display: false },
+        tooltip: {
+        callbacks: {
+        label: function(context) {
+        return ` Share: ${context.parsed.y}%`;
+        }
+        }
+        }
+        },
+        scales: {
+        y: {
+        beginAtZero: true,
+        max: 100, // تثبيت السكيل عند 100% لمنع التمدد
+        grid: { color: '#f1f2f6' },
+        ticks: {
+        callback: function(value) {
+        return value + "%";
+        }
+        }
+        },
+        x: {
+        grid: { display: false }
+        }
+        }
+        }
+        });
+        });
+    </script>
+}
